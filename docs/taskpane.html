@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Luque Charts</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script type="module" crossorigin src="./assets/taskpane-jzAWUJH4.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/taskpane-B0bJIM5B.css">
+</head>
+<body>
+  <header><h1>Luque Charts</h1><p>Gráficos de varianza estilo IBCS</p></header>
+
+  <section>
+    <h2>1. Datos</h2>
+    <button id="useSelection" class="secondary" hidden>Usar selección de Excel</button>
+    <label>O pega una tabla (con encabezados)
+      <textarea id="paste" rows="4" placeholder="Periodo&#9;Real&#9;Plan&#9;Año anterior&#10;ene-26&#9;10.6&#9;9.8&#9;9.1"></textarea>
+    </label>
+    <button id="usePaste" class="secondary">Usar datos pegados</button>
+    <p id="source" class="hint"></p>
+  </section>
+
+  <section id="mappingSection" hidden>
+    <h2>2. Columnas</h2>
+    <div id="mapping" class="grid"></div>
+  </section>
+
+  <section id="optionsSection" hidden>
+    <h2>3. Gráfico</h2>
+    <div class="grid">
+      <label>Tipo
+        <select id="kind">
+          <option value="variance">Columnas con varianza</option>
+          <option value="waterfall">Cascada</option>
+          <option value="stacked">Apilado con totales</option>
+          <option value="smallMultiples">Small multiples</option>
+          <option value="table">Tabla con variaciones</option>
+          <option value="line">Línea / área</option>
+          <option value="cards">Tarjetas de KPI</option>
+        </select>
+      </label>
+      <label>Comparar contra
+        <select id="reference"><option value="plan">Plan</option><option value="previousYear">Año anterior</option></select>
+      </label>
+      <label>Unidad
+        <select id="unit"><option value="auto">Automática</option><option value="none">Sin escala</option><option value="K">Miles (K)</option><option value="M">Millones (M)</option><option value="B">Miles de millones (B)</option></select>
+      </label>
+      <label>Decimales <input id="decimals" type="number" min="0" max="4" value="1" /></label>
+      <label>Separador decimal
+        <select id="decimalSeparator"><option value=".">Punto</option><option value=",">Coma</option></select>
+      </label>
+      <label>Periodo actual <input id="currentPeriod" type="text" value="auto" placeholder="auto" /></label>
+      <label>Tarjetas: estilo
+        <select id="cardStyle"><option value="compact">Compacta</option><option value="detailed">Detallada</option></select>
+      </label>
+      <label>Tarjetas: columnas (0 = auto) <input id="cardColumns" type="number" min="0" max="12" value="0" /></label>
+      <label>Tarjetas: minigráfico
+        <select id="cardChart"><option value="variance">Variación</option><option value="actual">Valores reales</option><option value="none">Ninguno</option></select>
+      </label>
+      <label>Orientación
+        <select id="orientation"><option value="vertical">Vertical (columnas)</option><option value="horizontal">Horizontal (barras)</option></select>
+      </label>
+      <label>Small multiples: gráfico por panel
+        <select id="smallMultiplesChart"><option value="columns">Columnas con varianza</option><option value="waterfall">Cascada</option></select>
+      </label>
+      <label>Valor de la meta <input id="targetValue" type="number" value="0" step="any" /></label>
+      <label>Umbral mínimo <input id="thresholdLow" type="number" value="0" step="any" /></label>
+      <label>Umbral máximo <input id="thresholdHigh" type="number" value="0" step="any" /></label>
+      <label>Estilo de columnas
+        <select id="columnStyle"><option value="outline">Plan con contorno</option><option value="arrows">Marca de Plan y punta de flecha</option></select>
+      </label>
+      <label>Línea / área
+        <select id="lineStyle"><option value="area">Área</option><option value="line">Línea</option></select>
+      </label>
+      <label>Variación total
+        <select id="varianceStyle"><option value="arrow">Flecha</option><option value="bubble">Burbuja</option></select>
+      </label>
+      <label>Tolerancia ± % (neutro) <input id="tolerance" type="number" min="0" max="100" value="0" /></label>
+      <label>Top N (0 = todas) <input id="topN" type="number" min="0" max="200" value="0" /></label>
+      <label>Corte del eje en totales (% del mínimo; clic en un total alterna) <input id="axisCut" type="number" min="0" max="99" value="95" /></label>
+      <label>Comentarios
+        <select id="commentsPosition"><option value="bottom">Lista al pie</option><option value="right">Panel al costado</option></select>
+      </label>
+      <label>Tabla: diseño
+        <select id="tableLayout"><option value="compact">Compacto</option><option value="tabular">Tabular</option><option value="outline">Esquema</option></select>
+      </label>
+      <label>Tabla: filas abiertas
+        <select id="tableExpand"><option value="none">Ninguna</option><option value="first">Primer nivel</option><option value="all">Todas</option></select>
+      </label>
+      <label>Tabla: densidad
+        <select id="tableDensity"><option value="comfortable">Amplia</option><option value="normal" selected>Normal</option><option value="dense">Densa</option></select>
+      </label>
+      <label>Ancho de barras (%) <input id="barWidth" type="number" min="20" max="100" value="70" /></label>
+      <label>Ancho de totales (%) <input id="totalBarWidth" type="number" min="20" max="100" value="70" /></label>
+      <label>Orden de columnas
+        <select id="categoryOrder">
+          <option value="auto">Automático (cronológico si son periodos)</option><option value="data">Como están los datos</option><option value="chrono">Cronológico</option>
+          <option value="alpha">A → Z</option><option value="alphaDesc">Z → A</option>
+          <option value="actualDesc">Real: mayor a menor</option><option value="actualAsc">Real: menor a mayor</option>
+          <option value="varianceDesc">Variación: mayor a menor</option><option value="varianceAsc">Variación: menor a mayor</option>
+          <option value="custom">Lista propia</option>
+        </select>
+      </label>
+      <label>Lista propia (comas) <input id="customOrder" type="text" placeholder="ene-26, feb-26, mar-26" /></label>
+      <label>Ordenar cascada
+        <select id="sortSteps"><option value="none">Como vienen</option><option value="abs">Por tamaño</option><option value="desc">Mayor a menor</option><option value="asc">Menor a mayor</option></select>
+      </label>
+      <label>Ancho (px) <input id="width" type="number" min="200" max="1600" value="720" /></label>
+      <label>Alto (px) <input id="height" type="number" min="150" max="1000" value="400" /></label>
+    </div>
+    <label class="check"><input id="higherIsBetter" type="checkbox" checked /> Subir es favorable (desmarca para costos)</label>
+    <label class="check"><input id="showVariance" type="checkbox" checked /> Mostrar panel de varianza</label>
+    <label class="check"><input id="cardProgress" type="checkbox" /> Tarjetas: avance contra el plan anual</label>
+    <label class="check"><input id="showAverage" type="checkbox" /> Línea de promedio</label>
+    <label class="check"><input id="showTarget" type="checkbox" /> Línea de meta</label>
+    <label class="check"><input id="showThresholds" type="checkbox" /> Umbrales mínimo / máximo</label>
+    <label class="check"><input id="showCagr" type="checkbox" /> Flecha de crecimiento (TCAC)</label>
+    <label class="check"><input id="showPctPanel" type="checkbox" /> Mostrar gráfico de Δ%</label>
+    <label class="check"><input id="percentStacked" type="checkbox" /> Apilado al 100%</label>
+    <label class="check"><input id="reverseOrder" type="checkbox" /> Invertir orden de columnas</label>
+    <label class="check"><input id="showCommentList" type="checkbox" checked /> Mostrar lista de comentarios</label>
+  </section>
+
+  <section id="commentsSection" hidden>
+    <h2>4. Comentarios (dato clave ▲/▼)</h2>
+    <p class="hint">El % se calcula solo. Elige si un aumento es favorable (verde) o desfavorable (rojo): costos vs margen.</p>
+    <div id="notes"></div>
+    <button id="addNote" class="secondary">+ Comentario</button>
+  </section>
+
+  <section id="previewSection" hidden>
+    <h2>Vista previa</h2>
+    <div id="preview"></div>
+    <button id="insert">Insertar en el documento</button>
+    <button id="copyData" class="secondary">Copiar datos</button>
+    <p id="status" class="hint" role="status"></p>
+  </section>
+
+</body>
+</html>
